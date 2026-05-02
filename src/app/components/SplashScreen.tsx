@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { AlertCircle, Eye, EyeOff, Check } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, Check, Info } from "lucide-react";
 
 interface SplashScreenProps {
   onLogin: (username: string) => void;
 }
+
+type SplashModal = "none" | "signup" | "test-guide";
 
 export default function SplashScreen({ onLogin }: SplashScreenProps) {
   const [showLogin, setShowLogin] = useState(false);
@@ -13,7 +15,7 @@ export default function SplashScreen({ onLogin }: SplashScreenProps) {
   const [autoLogin, setAutoLogin] = useState(false);
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [showSignupModal, setShowSignupModal] = useState(false);
+  const [activeModal, setActiveModal] = useState<SplashModal>("none");
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -32,8 +34,10 @@ export default function SplashScreen({ onLogin }: SplashScreenProps) {
   };
 
   const handleSignup = () => {
-    setShowSignupModal(true);
+    setActiveModal("signup");
   };
+
+  const closeModal = () => setActiveModal("none");
 
   return (
     <>
@@ -86,7 +90,18 @@ export default function SplashScreen({ onLogin }: SplashScreenProps) {
         {showLogin && (
           <div className="bg-white rounded-t-[40px] p-8 shadow-2xl">
             <h2 className="text-2xl mb-2 text-center" style={{ fontWeight: 700 }}>안녕하세요</h2>
-            <p className="text-center text-gray-500 mb-8">SNU-Way에 오신 것을 환영합니다</p>
+            <div className="mb-8 flex items-center justify-center gap-2 text-gray-500">
+              <p className="text-center text-base leading-snug">SNU-Way에 오신 것을 환영합니다</p>
+              <button
+                type="button"
+                onClick={() => setActiveModal("test-guide")}
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#3182F6] transition-colors hover:bg-[#3182F6]/10 active:scale-95"
+                aria-label="테스트 계정 안내 보기"
+                title="테스트 안내"
+              >
+                <Info size={22} strokeWidth={2.25} className="text-[#3182F6]" aria-hidden />
+              </button>
+            </div>
 
             <div className="space-y-4">
               <div>
@@ -188,13 +203,13 @@ export default function SplashScreen({ onLogin }: SplashScreenProps) {
     </div>
 
     <AnimatePresence>
-      {showSignupModal && (
+      {activeModal !== "none" && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 px-6"
-          onClick={() => setShowSignupModal(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-6"
+          onClick={closeModal}
         >
           <motion.div
             initial={{ scale: 0.9, opacity: 0 }}
@@ -202,23 +217,62 @@ export default function SplashScreen({ onLogin }: SplashScreenProps) {
             exit={{ scale: 0.9, opacity: 0 }}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
             onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl"
+            className="w-full max-w-sm rounded-3xl bg-white p-8 shadow-2xl"
           >
-            <div className="w-14 h-14 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-5">
-              <AlertCircle size={28} className="text-[#3182F6]" />
-            </div>
+            {activeModal === "signup" && (
+              <>
+                <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-blue-50">
+                  <AlertCircle size={28} className="text-[#3182F6]" />
+                </div>
+                <h3 className="mb-3 text-center text-xl" style={{ fontWeight: 700 }}>
+                  회원가입 제한
+                </h3>
+                <p className="mb-8 text-center text-gray-600 leading-relaxed">
+                  현재는 신입생 특별 기간으로
+                  <br />
+                  회원가입이 제한됩니다.
+                </p>
+              </>
+            )}
 
-            <h3 className="text-xl text-center mb-3" style={{ fontWeight: 700 }}>
-              회원가입 제한
-            </h3>
-
-            <p className="text-center text-gray-600 mb-8">
-              현재는 신입생 특별 기간으로<br />회원가입이 제한됩니다.
-            </p>
+            {activeModal === "test-guide" && (
+              <>
+                <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-blue-50">
+                  <Info size={28} strokeWidth={2.25} className="text-[#3182F6]" />
+                </div>
+                <h3 className="mb-3 text-center text-xl" style={{ fontWeight: 700 }}>
+                  테스트 안내
+                </h3>
+                <p className="mb-5 text-center text-sm text-gray-600 leading-relaxed">
+                  현재 테스트 중입니다.
+                  <br />
+                  아래 계정으로 로그인해 주세요.
+                </p>
+                <div className="mb-8 space-y-3 rounded-2xl border border-blue-100 bg-blue-50/80 px-4 py-4">
+                  <div className="flex items-center justify-between gap-3 text-sm">
+                    <span className="shrink-0 text-gray-500" style={{ fontWeight: 600 }}>
+                      아이디
+                    </span>
+                    <code className="rounded-lg bg-white px-3 py-1.5 text-[#1e40af] shadow-sm ring-1 ring-blue-100/80" style={{ fontWeight: 700 }}>
+                      jipdori
+                    </code>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 text-sm">
+                    <span className="shrink-0 text-gray-500" style={{ fontWeight: 600 }}>
+                      비밀번호
+                    </span>
+                    <code className="rounded-lg bg-white px-3 py-1.5 text-[#1e40af] shadow-sm ring-1 ring-blue-100/80" style={{ fontWeight: 700 }}>
+                      home1234
+                    </code>
+                  </div>
+                </div>
+              </>
+            )}
 
             <button
-              onClick={() => setShowSignupModal(false)}
-              className="w-full py-4 bg-[#3182F6] text-white rounded-2xl transition-all hover:bg-[#1e5fcc] active:scale-98"
+              type="button"
+              onClick={closeModal}
+              className="w-full rounded-2xl bg-[#3182F6] py-4 text-white transition-all hover:bg-[#1e5fcc] active:scale-98"
               style={{ fontWeight: 600 }}
             >
               확인
